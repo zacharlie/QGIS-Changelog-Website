@@ -19,7 +19,7 @@ from base.models.project import Project
 from changes.models.category import Category
 from changes.models.entry import Entry
 from changes.models.version import Version
-from changes.utils.github_pull_request import parse_funded_by
+from changes.utils.github_pull_request import parse_funded_by, parse_developed_by
 
 try:
     from core.settings.secret import GIT_TOKEN
@@ -52,6 +52,12 @@ def create_entry_from_github_pr(version, category, data, user):
                 name = response.json()['login']
 
         content, funded_by, funded_by_url = parse_funded_by(item['body'])
+        content, body_dev_name, body_dev_url = parse_developed_by(content)
+
+        # use developer info from body if present, otherwise harvest from API response
+        if body_dev_name or body_dev_url:
+            name = body_dev_name
+            developer_url = body_dev_url
 
         if item['html_url'] not in existing_entries:
             # Create new entry from data.
